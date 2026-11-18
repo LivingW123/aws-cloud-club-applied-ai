@@ -1,3 +1,5 @@
+**Regular meetings:** Wednesdays at 5:30 PM
+
 # Week 1
 
 **Due:** By Next Week's Meeting · **Estimated time:** ~2.5 - 3 hours
