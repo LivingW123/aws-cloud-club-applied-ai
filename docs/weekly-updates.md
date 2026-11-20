@@ -23,72 +23,85 @@ Questions? Reach out to Terence (tn71@rice.edu) or ask in the team channel (iMes
 
 ## After Meeting
 
-**Due:** Mon, Nov 30 (before the Dec 2 meeting) · **Estimated time:** ~2–3 hours
+**Project:** Ask Rice (see `system-designs.md` and `milestones.md`). This week's tasks focus on **MVP 1 (Dining)** and **MVP 2 (Shuttle updates)**.
+
+**Due:** Sun, Nov 29 (end of next week; note Thanksgiving is Thu, Nov 26) · **Estimated time:** ~2–3 hours
 
 ### Terence
 - **Sketch a brief system design by Fri, Nov 20:** Use case, rough architecture diagram, and scope in `system-designs.md`. Shared in the team channel when ready.
 
 ### Everyone
-- **Review the system design sketch** (~20 min, after Fri, Nov 20): Read `system-designs.md` and come with at least one question, concern, or suggestion.
-- **Complete your assigned research task** (~2 hours): Each person takes one task below (assignments TBD). End your task with **your recommendation**, not just facts. Bullets and tables are fine.
+- **Review the system design** (~20 min, after Fri, Nov 20): Read `system-designs.md` and `milestones.md`, and come with at least one question, concern, or suggestion.
+- **Complete your assigned task below** by **Sun, Nov 29**. End it with **your recommendation**, not just facts. Bullets and tables are fine.
 - **Progress check-in by Tue, Nov 24:** Post one line in the team channel: what you've done so far, and any blockers.
 
-### Research Tasks
+### Salma: UI / Features (MVP 1 & 2)
+**Question:** What will students ask about dining and shuttles, and what should the app look like to answer it?
 
-#### Task A: Users & Features
-**Question:** What will users actually ask this agent, and what features does that require?
+1. **10 example user requests** (5 dining, 5 shuttle):
 
-1. **5 example user requests:**
+| # | MVP | User request | What the agent should do | Expected response |
+|---|---|---|---|---|
+| 1 | Dining | | | |
+| 2 | Shuttle | | | |
 
-| # | User request | What the agent should do | Expected response |
-|---|---|---|---|
-| 1 | | | |
+2. **Ranked feature list** for MVP 1 and 2:
 
-2. **Ranked feature list:**
+| Rank | MVP | Feature | Why it matters | Must-have / Nice-to-have |
+|---|---|---|---|---|
+| 1 | | | | |
 
-| Rank | Feature | Why it matters | Must-have / Nice-to-have |
-|---|---|---|---|
-| 1 | | | |
+3. **Rough screen sketches** (paper photos or Figma are fine): the chat screen (including how source links and "as of" times appear), and the dining alert sign-up / favorites screen.
 
-**Recommendation:** Which 3–4 features should make up the MVP?
+**Recommendation:** Which features should make up MVP 1 and MVP 2, and anything we should cut?
 
-**Note:** Share a rough draft of the 5 requests by **Mon, Nov 23**. Task C depends on them.
+**Note:** Share a rough draft of the 10 requests by **Mon, Nov 23**. Steve and Mika use them to design tools.
 
-#### Task B: Data
-**Question:** What data does the agent need, and can we realistically get it?
+### Steve: Data / Tools for MVP 1 (Dining)
+**Question:** Where do servery menus come from, and what tools does the agent need to answer dining questions?
 
-| Data needed | Source | Access method (API / dataset / scraping) | Cost & limits | Quality / freshness | Usable? |
+1. **Data source:** Find where each servery's menu and hours are published. Check whether the page loads data from a JSON feed (Network tab → Fetch/XHR) or only as HTML, and save a sample response.
+
+| Data needed | Source URL | Access method (JSON feed / HTML scraping) | How often it updates | Fields available (dish, meal, dietary tags, station) | Usable? |
 |---|---|---|---|---|---|
 | | | | | | Yes / Partly / No |
 
-**Recommendation:** Which sources should we use? Is anything a dealbreaker or a major risk?
+2. **Tools:**
 
-**Tip:** Coordinate with Task C, since many tools are just ways to fetch data.
+| Tool name | What it does | Inputs | Outputs |
+|---|---|---|---|
+| e.g. `get_menus` | | date, meal, servery (optional) | |
 
-#### Task C: Tools
-**Question:** What actions must the agent take to answer the user requests from Task A?
+3. **Trace 2 of Salma's dining requests** step by step: which tools get called, and in what order?
 
-| Tool name | What it does | Inputs | Outputs | API / service used | Free tier / limits |
+**Recommendation:** Proposed database tables for menus and hours, the minimum set of dining tools, and any risks (e.g. menus missing dietary tags).
+
+### Mika: Data / Tools for MVP 2 (Shuttle updates)
+**Question:** Can we reliably get shuttle data, and what tools does the agent need?
+
+We've already found three feeds on the Rice shuttle tracker: **vehicle positions**, **arrival estimates per stop**, and **routes + stops** (with service hours and landmarks). Your job is to confirm and document them.
+
+1. **Feeds:**
+
+| Feed | Endpoint URL (no tokens/cookies) | Required parameters | Fields we use | Refresh rate on the site | Works without login? |
 |---|---|---|---|---|---|
-| | | | | | |
+| Vehicles | | | | | |
+| Arrivals | | | | | |
+| Routes + stops | | | | | |
 
-Then trace 2 of Task A's requests step by step: which tools get called, and in what order?
+2. **Open questions to check:**
+   - Capture the vehicles and arrivals feeds within the same minute. Do the timestamps agree, or are they ~7 hours apart?
+   - Do arrivals work for the Texas Medical Center/BRC route (`ETATypeID` 3)?
+   - What do the site's terms of service and robots.txt say about automated access?
 
-**Recommendation:** The minimum set of tools the MVP needs.
+3. **Tools:**
 
-**Tip:** Start from Task A's draft (Mon, Nov 23). Coordinate with Task B on data APIs.
+| Tool name | What it does | Inputs | Outputs |
+|---|---|---|---|
+| e.g. `get_next_arrivals` | | stop, route (optional) | |
 
-#### Task D: Tech Stack
-**Question:** What should we build the agent with?
+4. **Trace 2 of Salma's shuttle requests** step by step (e.g. "When is the next shuttle to the BRC?").
 
-| Layer | Options considered | Pros / cons | Pick | Why |
-|---|---|---|---|---|
-| Agent framework | e.g. Strands Agents, LangGraph, smolagents | | | |
-| LLM | e.g. Bedrock models (Claude, Llama, Nova) | | | |
-| Frontend | e.g. Streamlit, Gradio | | | |
-| Deployment | e.g. local first, Lambda, EC2 | | | |
-
-**Recommendation:** Your pick for each layer, focused on what's easiest for our team to learn and ship.
 
 
 Questions? Reach out to Terence (tn71@rice.edu) or ask in the team channel (iMessage).
