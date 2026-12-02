@@ -88,9 +88,9 @@ Which features will be finished by which week, following the program phases. Buf
 
 | Dates | Phase | Milestone / Features | Status |
 |-------|-------|----------------------|--------|
-| Nov 16 – Nov 20 | Phase 2 | System design, tech stack, `milestones.md` initial version | 🟨 In progress |
-| Nov 23 – Nov 27 | Phase 2 | Repo setup (React Native, FastAPI, Postgres); dining menu scraper prototype _(Thanksgiving week)_ | ⬜ |
-| Nov 30 – Dec 4 | Phase 2 | Agent skeleton with one tool; DeepEval setup; shuttle feed check | ⬜ |
+| Nov 16 – Nov 20 | Phase 2 | System design, tech stack, `milestones.md` initial version | ✅ Done |
+| Nov 23 – Nov 27 | Phase 2 | Repo setup (React Native, FastAPI, Postgres); dining menu scraper prototype _(Thanksgiving week)_ | 🟨 In progress |
+| Nov 30 – Dec 4 | Phase 2 | Agent skeleton with one tool; DeepEval setup; shuttle feed check | 🟨 In progress |
 | Dec 5 – Jan 10 | Break | No planned work | — |
 | Jan 11 – Jan 24 | Phase 3 | Dining: scheduled scraper, database tables, agent tools | ⬜ |
 | Jan 25 – Jan 31 | Phase 3 | Dining alerts; **MVP 1: Dining** complete | ⬜ |

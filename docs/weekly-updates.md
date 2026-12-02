@@ -105,3 +105,58 @@ We've already found three feeds on the Rice shuttle tracker: **vehicle positions
 
 
 Questions? Reach out to Terence (tn71@rice.edu) or ask in the team channel (iMessage).
+
+# Week 3
+
+**Meeting:** Wednesday, Dec 2 at 5:30 PM
+
+## In Meeting
+- **Briefly go over the system design** (~10 min): Walk through `system-designs.md`: tech stack, high-level architecture, dining ingestion vs. serving, and evaluation. Note any questions or concerns.
+- **Finalize tools, data and features** (~20 min): Review Salma's request list and feature ranking, Steve's dining data findings, and Mika's shuttle feed findings. Agree on:
+  - The MVP 1 (Dining) features, and which are must-have vs. nice-to-have
+  - The dining data source and what fields it provides (dish, meal, station, dietary tags, hours)
+  - The dining tools and their names (`get_menus`, `get_servery_hours`, `add_favorite`)
+  - Open questions: alert timing, dish matching, whether the dietary filter is a must-have, and how the agent knows a student's college or starting point
+- **Delegate tasks for MVP 1 (Dining)** (~10 min): Confirm the owners below.
+
+| Person | Owns (MVP 1: Dining) |
+|---|---|
+| **Terence** | Agent core (PydanticAI setup, system prompt, chat history, `/chat` endpoint) and evals (dining golden set, DeepEval runs) |
+| **Steve** | Ingestion: servery menu and hours scraper, Postgres tables, scheduled runs |
+| **Mika** | Tools and rules: `get_menus`, `get_servery_hours`, `add_favorite`, dining rules as unit tests, alert matching job. In the background: shuttle feed checks for MVP 2 |
+| **Salma** | App: chat screen with source links and "as of" times, suggested-question chips, sign-in, favorites, push notifications |
+
+## After Meeting
+
+**Due:** Fri, Dec 4 (end of Phase 2)
+
+### Terence
+- **Get the system design doc approved:** Finalize `system-designs.md` and `milestones.md` with the decisions from the meeting, and get them approved.
+- **Set up the project:** Install all dependencies (React Native, FastAPI, PydanticAI, PostgreSQL, DeepEval) and create the folder structure, so everyone can start building right away in January.
+
+### Over Break (optional)
+Once Terence shares that the project is set up, anyone can start on their MVP 1 part over break:
+- **Steve:** dining menu and hours scraper
+- **Mika:** `get_menus` and `get_servery_hours` against a few hand-entered menu rows
+- **Salma:** chat screen with fake answers and source links
+- **Terence:** agent core and the first dining eval questions
+
+Work on a branch and open a pull request, and post a line in the team channel so others know what's started.
+
+### First Week Back (Jan 11)
+- **Start building:** First goal is a thin version that works end to end: seeded menu rows → `get_menus` → agent → app shows an answer with a source link.
+
+### Documentation While Working
+Document as you go, kept short:
+
+| What | Where |
+|---|---|
+| Contracts (tables, tool signatures, API models) | In the code: migrations, Pydantic models, FastAPI routes |
+| Decisions and the reasons for them | `business-rules.md` for rules; a "Decisions" list in `system-designs.md` for architecture |
+| How to run your part | A short `README.md` in your feature folder |
+| What changed and why | Every pull request description (what, why, how it was tested) |
+| Blockers and open questions | Team channel and the weekly check-in |
+
+Test: someone joining mid-project should be able to run and understand your part in 15 minutes.
+
+Questions? Reach out to Terence (tn71@rice.edu) or ask in the team channel (iMessage).
