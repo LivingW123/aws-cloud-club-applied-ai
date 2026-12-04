@@ -162,3 +162,160 @@ DeepEval is the evaluation framework. To make evals repeatable and useful:
   - Citation: does the answer include a source?
 - **Tracing** (separate from evals): Logfire integrates natively with PydanticAI for per-request traces of model calls and tool calls.
 - **Query logging:** store real user questions in Postgres. They grow the golden dataset and show which feature to build next.
+
+## 8. Folder Structure
+
+One repo with the app, the backend and the docs. Inside the backend, each MVP gets its own domain folder with the same shape (models, ingestion, tools, rules), so adding a feature means adding a folder, not changing existing ones.
+
+```
+ask-rice/
+├── README.md                   # how to run everything locally
+├── docker-compose.yml          # Postgres (+ pgvector) for local dev
+├── .env.example                # model API keys, DB URL (no real secrets)
+├── docs/
+│   ├── system-designs.md
+│   ├── milestones.md
+│   ├── business-rules.md
+│   └── weekly-updates.md
+│
+├── app/                        # React Native (Expo)
+│   ├── src/
+│   │   ├── app/                # screens (expo-router): chat, favorites, onboarding, sign-in
+│   │   ├── components/         # MessageBubble, SourceLink, AsOfBadge, SuggestedChips
+│   │   ├── api/                # client.ts: calls /chat, /favorites
+│   │   └── types/              # shared request/response types
+│   └── package.json
+│
+└── backend/                    # FastAPI + PydanticAI
+    ├── pyproject.toml
+    ├── app/
+    │   ├── main.py             # FastAPI app, mounts routers
+    │   ├── config.py           # settings: model name, DB URL, Houston timezone
+    │   ├── db.py               # Postgres connection / session
+    │   │
+    │   ├── api/                # HTTP routes only, no logic
+    │   │   ├── chat.py         # POST /chat (streaming)
+    │   │   ├── favorites.py
+    │   │   └── users.py        # onboarding preferences
+    │   │
+    │   ├── agent/              # agent core
+    │   │   ├── agent.py        # PydanticAI Agent, registers each domain's toolset
+    │   │   ├── prompts.py      # system prompt (+ current Houston time)
+    │   │   ├── output.py       # Answer model: answer + sources[]
+    │   │   └── history.py      # load/save message_history in Postgres
+    │   │
+    │   ├── domains/            # one folder per MVP, same shape each time
+    │   │   ├── dining/         # MVP 1
+    │   │   │   ├── models.py   # Pydantic models: MenuItem, ServeryHours
+    │   │   │   ├── tables.py   # DB tables
+    │   │   │   ├── scraper.py  # fetch → parse → normalize → upsert (no LLM)
+    │   │   │   ├── tools.py    # get_menus, get_servery_hours, add_favorite
+    │   │   │   ├── rules.py    # dining business rules (in code, not the prompt)
+    │   │   │   └── alerts.py   # match favorites to today's menus
+    │   │   ├── shuttle/        # MVP 2
+    │   │   │   ├── models.py
+    │   │   │   ├── provider.py # ShuttleProvider interface + live feed (~30s cache)
+    │   │   │   ├── ingest.py   # routes/stops/landmarks, daily
+    │   │   │   ├── tools.py    # find_stop, get_next_arrivals, get_route_status, routes_between
+    │   │   │   └── rules.py
+    │   │   └── info/           # MVP 3
+    │   │       ├── allowlist.yaml  # the ~20–50 public Rice pages
+    │   │       ├── crawler.py  # fetch allowlisted pages → clean text → Postgres
+    │   │       ├── embed.py    # chunk + embed into pgvector
+    │   │       └── tools.py    # search_rice_info
+    │   │
+    │   ├── jobs/               # scheduled entry points (cron / EventBridge)
+    │   │   ├── run_dining_scrape.py
+    │   │   ├── run_dining_alerts.py
+    │   │   └── run_shuttle_ingest.py
+    │   │
+    │   └── common/
+    │       ├── sources.py      # shared Source(source_url, fetched_at)
+    │       └── time.py         # Houston time helpers
+    │
+    ├── migrations/             # Alembic: the shared DB contract
+    ├── seeds/                  # frozen test data: sample menus, saved HTML, shuttle responses
+    └── tests/
+        ├── unit/               # one test per business rule, mirrors domains/
+        │   ├── dining/
+        │   └── shuttle/
+        └── evals/              # DeepEval
+            ├── golden/         # dining.jsonl, shuttle.jsonl, info.jsonl
+            └── test_agent.py   # runs the golden set against seeds/
+```
+
+Notes:
+- **Each domain's `tools.py`** exposes a PydanticAI `FunctionToolset`; `agent.py` only registers them.
+- **`api/` stays thin:** routes call the agent or the database, so tools and the agent can be tested without the server.
+- **`jobs/` is separate from `domains/`:** jobs are only scheduled entry points, which keeps ingestion apart from serving (section 6).
+- **Dining menus are not embedded:** they are structured rows, so SQL filters (and Postgres text matching for dish names) answer exactly. pgvector is for MVP 3 page text.
+- **Create folders when needed:** `shuttle/` and `info/` are added when those MVPs start. `SignIn`, `FavoritesScreen` and `SuggestedChips` can wait until dining alerts are built.
+
+## 9. Dependencies
+
+What each part of the stack needs. **When** says what to install during project setup ("Setup") and what can wait for a later MVP.
+
+### Backend (Python)
+
+| Package | Purpose | When |
+|---|---|---|
+| `fastapi`, `uvicorn[standard]` | API server and streaming `/chat` | Setup |
+| `pydantic`, `pydantic-settings` | Models and settings from `.env` | Setup |
+| `pydantic-ai-slim[anthropic,openai]` | Agent loop (the `openai` extra also covers DeepSeek, which uses an OpenAI-compatible API) | Setup |
+| `sqlalchemy` (2.x), `asyncpg` | Postgres access | Setup |
+| `alembic` | Database migrations (the shared table contract) | Setup |
+| `httpx` | Fetching pages and live feeds, and calling the Expo push API | Setup |
+| `beautifulsoup4`, `lxml` | Parsing servery menu HTML | MVP 1 |
+| `apscheduler` | Running scheduled jobs locally (EventBridge in production) | MVP 1 |
+| `logfire[fastapi]` | Agent and request tracing | MVP 1 |
+| `cachetools` | ~30-second cache for live shuttle arrivals | MVP 2 |
+| `pgvector` | Vector column type for SQLAlchemy | MVP 3 |
+| `trafilatura` | Extracting main text from Rice pages | MVP 3 |
+| `openai` (or `voyageai`) | Embeddings (Anthropic has no embeddings API) | MVP 3 |
+| `pyyaml` | Reading `allowlist.yaml` | MVP 3 |
+
+Houston time uses Python's built-in `zoneinfo`; no package needed.
+
+### Backend Dev and Testing
+
+| Package | Purpose |
+|---|---|
+| `uv` | Package and virtual environment manager |
+| `pytest`, `pytest-asyncio` | Unit tests for business rules |
+| `deepeval` | Agent evals against the golden set |
+| `ruff` | Linting and formatting |
+
+### App (React Native)
+
+| Package | Purpose | When |
+|---|---|---|
+| `expo`, `react`, `react-native` (TypeScript, via `create-expo-app`) | The app | Setup |
+| `expo-router` | Screen navigation (chat, favorites, onboarding) | Setup |
+| `expo/fetch` (built into Expo SDK 52+) | Streaming `/chat` responses | Setup |
+| `eslint`, `prettier` | Linting and formatting | Setup |
+| `@react-native-async-storage/async-storage` | Saving user ID and onboarding preferences on the device | MVP 1 |
+| `react-native-markdown-display` | Rendering bold text, lists and links in answers | MVP 1 |
+| `expo-notifications`, `expo-device` | Dining alert push notifications | MVP 1 (alerts) |
+
+### Database and Local Services
+
+| Item | Notes |
+|---|---|
+| PostgreSQL 16 via Docker (`pgvector/pgvector:pg16` image) | One image covers all MVPs |
+| `pg_trgm` extension | Fuzzy dish-name matching; built into Postgres, enabled in a migration |
+| `vector` extension | MVP 3; included in the same image |
+| Docker Desktop + `docker-compose.yml` | Everyone runs the same database locally |
+
+### Accounts and API Keys
+
+Stored in `.env`, never committed.
+
+| Service | Needed for | When |
+|---|---|---|
+| Anthropic / OpenAI / DeepSeek API key | The LLM (one is enough to start) | Setup |
+| Expo account + Expo Go app | Testing the app and push notifications | Setup |
+| Logfire (free tier) | Traces | MVP 1 |
+| OpenAI or Voyage embeddings key | MVP 3 | MVP 3 |
+| AWS (API Gateway, EventBridge, CloudWatch, RDS) | Deployment, once something works end to end | Later |
+
+The shuttle feeds are public endpoints and need no key. Sign-in (e.g. Cognito or Rice SSO) is left out until dining alerts are built.

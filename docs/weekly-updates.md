@@ -38,24 +38,36 @@ Questions? Reach out to Terence (tn71@rice.edu) or ask in the team channel (iMes
 ### Salma: UI / Features (MVP 1 & 2)
 **Question:** What will students ask about dining and shuttles, and what should the app look like to answer it?
 
-1. **10 example user requests** (5 dining, 5 shuttle):
+1. **Example user requests:**
 
-| # | MVP | User request | What the agent should do | Expected response |
+**OwlEats (Dining) Feature List**
+
+| # | Feature | User request | What the agent should do | Expected response |
 |---|---|---|---|---|
-| 1 | Dining | | | |
-| 2 | Shuttle | | | |
+| 1 | Menu + implicit restrictions | "What's for dinner at West tonight?" | `get_menus(servery="West", date=today, meal="dinner")`. Customize based on the preferences the user sets when first onboarding onto the app. | Lists dishes by station, e.g. "Grill: BBQ chicken · Entrée: mushroom risotto (veg) …". Prioritizes the student's preferences. Ends with the menu link + "as of 4:30pm". |
+| 2 | Open hours | "Which serveries are open right now?" | `get_servery_hours(date=today)`, compare with the current time: `get_time_within(time, servery_times)` | "Open now: Baker and Seibel (lunch until 1:30 / 2:00). North, South, West open for dinner at 5:00." Link to the hours page. |
+| 3 | Explicit dietary restrictions | "Is there anything vegan for lunch at Seibel?" | `get_menus(servery="Seibel", meal="lunch", tags=["vegan"])` | Lists only items tagged vegan. If none are tagged: "The menu doesn't mark any vegan items today. Here's the full menu to check." |
+| 4 | Location recommendation | "Where can I get pizza for dinner?" | `get_menus(date=today, meal="dinner")` across all serveries, match the dish name. Broader scope: optimize for distance. | "Pizza is on at North and South tonight." Each servery name links to its menu. Offers: "Want an alert next time it's served?" |
+| 5 | Menu-specific update subscription | "Alert me when they have chicken tikka masala" | `add_favorite(user, dish="chicken tikka masala")`; needs sign-in | "Done. I'll notify you the morning it's on a menu." If not signed in: prompts to sign in first. Confirms the exact dish name it saved. |
+| 6 | Suggestions & feedback | "I'd like to see more orange chicken in the servery" | Polling feature (fun) where students can vote and give opinions on recent dining | Feedback form submission. Users already on the app care about dining, so it's a centralized platform (food ambassadors?). |
 
-2. **Ranked feature list** for MVP 1 and 2:
+**Shuttle System Feature List**
 
-| Rank | MVP | Feature | Why it matters | Must-have / Nice-to-have |
+| # | Feature | User request | What the agent should do | Expected response |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | Informational | "When's the next shuttle to the BRC?" | `find_stop("BRC")` → `get_next_arrivals(stop, route="TMC/BRC")` | "Next TMC/BRC shuttle at Stop X in 4 min, then 19 min." Shows "live · updated 20s ago" and the Rice shuttle tracker link. |
+| 2 | Informational | "Is the Inner Loop running?" | `get_route_status("Inner Loop")` + service-hours table | "Yes, running now, about every 8–10 min until [end time]." Or: "Not running. Service resumes Mon at [time]." |
+| 3 | Informational | "Next bus from Shepherd School?" | `find_stop("Shepherd School")` (landmark → nearest stop), `get_next_arrivals` for all routes there | Names the stop it picked ("nearest stop: …") and lists the next arrival per route serving it. |
+| 4 | Optimized navigation | "How do I get from campus to the grad apartments?" | `routes_between("campus", "Graduate Apartments")` | "Take the Graduate Apartments route from [stop]; next one in 7 min." Ride time only if we have it; otherwise omit. |
+| 5 | Optimized navigation | "It's midnight, how do I get back to my college?" | `get_route_status` (all fixed routes off), static Night Escort info | "Fixed routes are done for tonight. The on-demand Night Escort runs late; request it in the TransLoc app." Link only; no booking (out of scope). |
+| 6 | Informational | "What stop is the Inner Loop bus at?" | `bus_status(...)` | "At stop ____. X stops away from ___ stop, which is closest to you." |
+| 7 | Explicit special request | "Can you book the OEDK shuttle to ___ at ___?" | TBD | TBD |
 
-3. **Rough screen sketches** (paper photos or Figma are fine): the chat screen (including how source links and "as of" times appear), and the dining alert sign-up / favorites screen.
+2. **Rough screen sketches** (paper photos or Figma are fine): the chat screen (including how source links and "as of" times appear), and the dining alert sign-up / favorites screen.
 
 **Recommendation:** Which features should make up MVP 1 and MVP 2, and anything we should cut?
 
-**Note:** Share a rough draft of the 10 requests by **Mon, Nov 23**. Steve and Mika use them to design tools.
+**Note:** Share a rough draft of the request lists by **Mon, Nov 23**. Steve and Mika use them to design tools.
 
 ### Steve: Data / Tools for MVP 1 (Dining)
 **Question:** Where do servery menus come from, and what tools does the agent need to answer dining questions?
